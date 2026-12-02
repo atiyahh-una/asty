@@ -1,0 +1,94 @@
+<?php
+require __DIR__ . '/../includes/admin_bootstrap.php';
+requireLogin();
+
+$pdo = getConnection();
+$ent = currentEntity();
+$id = isset($_GET['id']) ? (int)$_GET['id'] : (isset($_POST['id']) ? (int)$_POST['id'] : null);
+$id = $id ?: null;
+
+$values = [];
+$errors = [];
+
+if ($id !== null) {
+    $stmt = $pdo->prepare("SELECT * FROM {$ent['table']} WHERE id = :id");
+    $stmt->execute([':id' => $id]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        flash('danger', 'Data tidak ditemukan.');
+        header('Location: daftar.php?e=' . urlencode($ent['key']));
+        exit;
+    }
+    $values = $row;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verifyCsrf();
+    [$clean, $errors] = validateInput($pdo, $ent, $_POST);
+    $values = $clean;
+
+    if (!$errors) {
+        saveRow($pdo, $ent, $clean, $id);
+        flash('success', ucfirst($ent['singular']) . ($id === null ? ' berhasil ditambahkan.' : ' berhasil diperbarui.'));
+        header('Location: daftar.php?e=' . urlencode($ent['key']));
+        exit;
+    }
+}
+
+$provinsi = provinsiChoices($pdo);
+$pageTitle = ($id === null ? 'Tambah ' : 'Edit ') . $ent['title'];
+include __DIR__ . '/../includes/admin_header.php';
+?>
+<h3 class="fw-bold mb-3"><?= e($pageTitle) ?></h3>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" novalidate>
+    <?= csrfField() ?>
+    <input type="hidden" name="e" value="<?= e($ent['key']) ?>">
+    <?php if ($id !== null): ?><input type="hidden" name="id" value="<?= (int)$id ?>"><?php endif; ?>
+
+    <?php foreach ($ent['fields'] as $f):
+        $n = $f['name']; $v = $values[$n] ?? ''; $err = $errors[$n] ?? null;
+        $cls = 'form-control' . ($err ? ' is-invalid' : ''); ?>
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="f_<?= e($n) ?>"><?= e($f['label']) ?><?= !empty($f['required']) ? ' <span class="text-danger">*</span>' : '' ?></label>
+
+            <?php if ($f['type'] === 'textarea'): ?>
+                <textarea id="f_<?= e($n) ?>" name="<?= e($n) ?>" rows="3" class="<?= $cls ?>"><?= e($v) ?></textarea>
+
+            <?php elseif ($f['type'] === 'select'): ?>
+                <select id="f_<?= e($n) ?>" name="<?= e($n) ?>" class="form-select<?= $err ? ' is-invalid' : '' ?>">
+                    <option value="">-- Pilih --</option>
+                    <?php foreach ($f['options'] as $opt): ?>
+                        <option value="<?= e($opt) ?>" <?= (string)$v === $opt ? 'selected' : '' ?>><?= e(ucfirst($opt)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+            <?php elseif ($f['type'] === 'provinsi'): ?>
+                <select id="f_<?= e($n) ?>" name="<?= e($n) ?>" class="form-select<?= $err ? ' is-invalid' : '' ?>">
+                    <option value="">-- Pilih Provinsi --</option>
+                    <?php foreach ($provinsi as $p): ?>
+                        <option value="<?= (int)$p['id'] ?>" <?= (string)$v === (string)$p['id'] ? 'selected' : '' ?>><?= e($p['nama']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+            <?php elseif ($f['type'] === 'number'): ?>
+                <input type="number" id="f_<?= e($n) ?>" name="<?= e($n) ?>" value="<?= e($v) ?>" class="<?= $cls ?>"
+                       step="<?= e($f['step'] ?? '1') ?>" min="<?= e($f['min'] ?? '') ?>" max="<?= e($f['max'] ?? '') ?>">
+
+            <?php else: ?>
+                <input type="<?= $f['type'] === 'url' ? 'url' : 'text' ?>" id="f_<?= e($n) ?>" name="<?= e($n) ?>"
+                       value="<?= e($v) ?>" class="<?= $cls ?>" <?= isset($f['max']) ? 'maxlength="' . (int)$f['max'] . '"' : '' ?>>
+            <?php endif; ?>
+
+            <?php if ($err): ?><div class="invalid-feedback d-block"><?= e($err) ?></div>
+            <?php elseif (!empty($f['hint'])): ?><div class="form-text"><?= e($f['hint']) ?></div><?php endif; ?>
+        </div>
+    <?php endforeach; ?>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary">Simpan</button>
+        <a class="btn btn-outline-secondary" href="daftar.php?e=<?= e($ent['key']) ?>">Batal</a>
+    </div>
+</form>
+</div></div>
+<?php include __DIR__ . '/../includes/admin_footer.php';
