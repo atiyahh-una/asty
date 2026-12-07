@@ -5,10 +5,10 @@
  * Ubah nilai di bawah jika setting MySQL kamu berbeda.
  */
 const DB_HOST = 'localhost';
-const DB_PORT = 3306;          // ganti 3307 dst. jika port MySQL XAMPP kamu bukan 3306
-const DB_NAME = 'petakomoditas';
-const DB_USER = 'root';
-const DB_PASS = '';
+const DB_PORT = 3306;
+const DB_NAME = 'petakomo_petakomoditas';
+const DB_USER = 'astiyyiah';      // ← ganti dengan pengguna database kamu
+const DB_PASS = 'NPM976564330376';      // ← ganti dengan password pengguna itu
 
 function getConnection(): PDO
 {
