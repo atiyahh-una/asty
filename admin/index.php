@@ -16,7 +16,9 @@ include __DIR__ . '/../includes/admin_header.php';
             <div class="text-muted small"><?= e($ent['title']) ?></div>
             <div class="display-6 fw-bold"><?= $total ?></div>
             <a class="btn btn-sm btn-outline-primary mt-2" href="daftar.php?e=<?= e($key) ?>">Kelola</a>
+            <?php if ($ent['can_add'] ?? true): ?>
             <a class="btn btn-sm btn-primary mt-2" href="form.php?e=<?= e($key) ?>">+ Tambah</a>
+            <?php endif; ?>
         </div></div>
     </div>
 <?php endforeach; ?>

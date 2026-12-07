@@ -1,3 +1,4 @@
+(window.__jsv = window.__jsv || {})['search'] = 3;
 // Pencarian global
 
 window.showGlobalSearchModal = function() {
@@ -18,12 +19,12 @@ window.executeGlobalSearch = function() {
 
     // Search Provinces
     sumateraProvinces.forEach(p => {
-        if (!query || p.nama.toLowerCase().includes(query) || p.komoditasUtama.toLowerCase().includes(query)) {
+        if (!query || p.nama.toLowerCase().includes(query) || (p.komoditasUtama || '').toLowerCase().includes(query)) {
             results.push({
                 title: p.nama,
                 category: 'Provinsi',
                 badgeBg: 'bg-primary',
-                subText: `Komoditas: ${esc(p.komoditasUtama)}`,
+                subText: `Komoditas: ${p.komoditasUtama}`,
                 action: () => {
                     bootstrap.Modal.getInstance(document.getElementById('globalSearchModal'))?.hide();
                     openProvinceDetail(p.id);
@@ -36,9 +37,9 @@ window.executeGlobalSearch = function() {
             if (!query || k.toLowerCase().includes(query)) {
                 results.push({
                     title: k,
-                    category: `Kabupaten/Kota (${esc(p.nama)})`,
+                    category: `Kabupaten/Kota (${p.nama})`,
                     badgeBg: 'bg-success',
-                    subText: `Provinsi ${esc(p.nama)}`,
+                    subText: `Provinsi ${p.nama}`,
                     action: () => {
                         bootstrap.Modal.getInstance(document.getElementById('globalSearchModal'))?.hide();
                         openProvinceDetail(p.id);
@@ -53,9 +54,9 @@ window.executeGlobalSearch = function() {
         if (!query || k.nama.toLowerCase().includes(query) || k.kategori.toLowerCase().includes(query)) {
             results.push({
                 title: k.nama,
-                category: `Komoditas (${esc(k.kategori)})`,
+                category: `Komoditas (${k.kategori})`,
                 badgeBg: 'bg-warning text-dark',
-                subText: `Produksi: ${esc(k.produksi)} - Sentra: ${esc(k.top)}`,
+                subText: `Produksi: ${k.produksi} - Sentra: ${k.top}`,
                 action: () => {
                     bootstrap.Modal.getInstance(document.getElementById('globalSearchModal'))?.hide();
                     switchTab('komoditas');
@@ -69,7 +70,7 @@ window.executeGlobalSearch = function() {
         if (!query || w.nama.toLowerCase().includes(query) || w.provinsi.toLowerCase().includes(query)) {
             results.push({
                 title: w.nama,
-                category: `Wisata (${esc(w.provinsi)})`,
+                category: `Wisata (${w.provinsi})`,
                 badgeBg: 'bg-info text-white',
                 subText: w.desc,
                 action: () => {
@@ -85,7 +86,7 @@ window.executeGlobalSearch = function() {
         if (!query || k.nama.toLowerCase().includes(query) || k.provinsi.toLowerCase().includes(query)) {
             results.push({
                 title: k.nama,
-                category: `Kuliner (${esc(k.provinsi)})`,
+                category: `Kuliner (${k.provinsi})`,
                 badgeBg: 'bg-danger text-white',
                 subText: k.desc,
                 action: () => {

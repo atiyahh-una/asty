@@ -1,4 +1,5 @@
-// Fungsi inti: pindah tab, mode gelap, helper umum
+(window.__jsv = window.__jsv || {})['core'] = 3;
+// Fungsi inti: navigasi antarhalaman, mode gelap, helper umum
 
 function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -6,32 +7,33 @@ function esc(value) {
     }[ch]));
 }
 
-window.switchTab = function(tabId) {
-    document.querySelectorAll('.content-section').forEach(el => el.style.display = 'none');
-    document.querySelectorAll('.navbar-nav .nav-link').forEach(el => el.classList.remove('active'));
-
-    const target = document.getElementById(`section-${tabId}`);
-    if (target) target.style.display = 'block';
-
-    const btn = document.getElementById(`tab-${tabId}-btn`);
-    if (btn) btn.classList.add('active');
-
-    if (tabId === 'komoditas') renderKomoditasList();
-    if (tabId === 'pariwisata') { renderWisataList(); renderKulinerList(); }
-    window.scrollTo(0, 0);
+// Setiap menu adalah file PHP sendiri
+const HALAMAN = {
+    beranda: 'index.php',
+    peta: 'peta.php',
+    komoditas: 'komoditas.php',
+    pariwisata: 'wisata-kuliner.php'
 };
+
+window.switchTab = function(tabId) {
+    window.location.href = HALAMAN[tabId] || 'index.php';
+};
+
+function terapkanIkonTema() {
+    const btn = document.getElementById('btnDarkMode');
+    if (!btn) return;
+    const gelap = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    btn.innerHTML = gelap ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+}
 
 window.toggleDarkMode = function() {
     const html = document.documentElement;
-    const btn = document.getElementById('btnDarkMode');
-    if (html.getAttribute('data-bs-theme') === 'dark') {
-        html.setAttribute('data-bs-theme', 'light');
-        btn.innerHTML = '<i class="bi bi-moon-stars"></i>';
-    } else {
-        html.setAttribute('data-bs-theme', 'dark');
-        btn.innerHTML = '<i class="bi bi-sun"></i>';
-    }
+    const jadiGelap = html.getAttribute('data-bs-theme') !== 'dark';
+    html.setAttribute('data-bs-theme', jadiGelap ? 'dark' : 'light');
+    try { localStorage.setItem('tema', jadiGelap ? 'dark' : 'light'); } catch (e) {}   // diingat antarhalaman
+    terapkanIkonTema();
 };
+terapkanIkonTema();
 
 window.closeModalAndGoTab = function(modalId, tabId) {
     const modal = bootstrap.Modal.getInstance(document.getElementById(modalId));

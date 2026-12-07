@@ -1,8 +1,8 @@
 <!-- 1. BERANDA -->
-    <div id="section-beranda" class="content-section">
+    <div id="section-beranda">
         <div class="hero-section text-center shadow-sm">
             <div class="container">
-                <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold rounded-pill">Portal Geografis & Destinasi Pulau Sumatera</span>
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold rounded-pill">Portal Geografis & Potensi Pulau Sumatera</span>
                 <h1 class="display-4 fw-bold mb-3">PetaKomoditas Sumatera</h1>
                 <p class="lead mb-4 mx-auto" style="max-width: 750px;">Menjelajahi potensi 10 provinsi di Pulau Sumatera mulai dari komoditas unggulan, destinasi wisata, hingga kuliner khas berbasis peta interaktif.</p>
                 <div class="d-flex justify-content-center gap-2 mb-4 mx-auto" style="max-width: 600px;">
@@ -13,8 +13,8 @@
                     </div>
                 </div>
                 <div class="d-flex justify-content-center gap-3">
-                    <button class="btn btn-accent btn-lg px-4 shadow" onclick="switchTab('peta')"><i class="bi bi-map me-2"></i> Buka Peta Sumatera</button>
-                    <button class="btn btn-outline-light btn-lg px-4" onclick="switchTab('pariwisata')"><i class="bi bi-compass me-2"></i> Eksplorasi Destinasi</button>
+                    <a class="btn btn-accent btn-lg px-4 shadow" href="peta.php"><i class="bi bi-map me-2"></i> Buka Peta Sumatera</a>
+                    <a class="btn btn-outline-light btn-lg px-4" href="wisata-kuliner.php"><i class="bi bi-compass me-2"></i> Eksplorasi Destinasi</a>
                 </div>
             </div>
         </div>

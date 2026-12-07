@@ -1,5 +1,5 @@
 <!-- 2. PETA INTERAKTIF SUMATERA -->
-    <div id="section-peta" class="content-section" style="display: none;">
+    <div id="section-peta">
         <div class="row g-3">
             <div class="col-lg-3">
                 <div class="card card-custom p-3">
@@ -10,12 +10,21 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Filter Provinsi</label>
-                        <select id="filterProvinsiMap" class="form-select form-select-sm" onchange="filterMapMarkers()">
+                        <select id="filterProvinsiMap" class="form-select form-select-sm" onchange="onProvinsiMapChange()">
                             <option value="">-- Semua 10 Provinsi --</option>
-<?= provinsiOptions($provinsiList) ?>
+<?= provinsiOptions($provinsiList, $pilihProvinsi ?? '') ?>
 </select>
                     </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold" for="filterKabupatenMap">Kabupaten / Kota</label>
+                        <select id="filterKabupatenMap" class="form-select form-select-sm" onchange="onKabupatenMapChange()" disabled>
+                            <option value="">-- Pilih provinsi dulu --</option>
+                        </select>
+                    </div>
+                    <div id="daftar-kabupaten-peta" class="mb-2"></div>
+                    <div id="peta-pesan" class="small text-warning-emphasis mb-2"></div>
                     <hr>
+                    <div class="small text-muted mb-2" id="peta-info"></div>
                     <div class="alert alert-info py-2 px-3 small mb-0">
                         <i class="bi bi-info-circle me-1"></i> Klik marker provinsi atau kabupaten di peta untuk melihat daftar lengkap kabupaten beserta rincian komoditas dan wisata.
                     </div>
@@ -23,8 +32,7 @@
             </div>
             <div class="col-lg-9">
                 <div class="card card-custom p-2 position-relative">
-                    <!-- IFRAME DILETAKKAN DI SINI UNTUK MENGGANTIKAN map-container -->
-                    <iframe id="petaIframe" src="peta.php" width="100%" height="600px" style="border: none; border-radius: 8px;"></iframe>
+                    <div id="map"></div>
                 </div>
             </div>
         </div>

@@ -49,23 +49,60 @@ function getKomoditasList(PDO $pdo): array
     ], $rows);
 }
 
+/** Label wilayah, mis. "Kota Bukittinggi" / "Kabupaten Samosir"; null jika kosong. */
+function labelKabupaten(?string $nama, ?string $jenis): ?string
+{
+    return $nama === null ? null : ucfirst((string)$jenis) . ' ' . $nama;
+}
+
+function nullableFloat($v): ?float
+{
+    return $v === null ? null : (float)$v;
+}
+
 function getWisataList(PDO $pdo): array
 {
-    $rows = $pdo->query('SELECT w.id, w.nama, p.nama AS provinsi, w.kategori, w.rating, w.deskripsi, w.foto
-                         FROM wisata w JOIN provinsi p ON p.id = w.provinsi_id ORDER BY w.id')->fetchAll();
+    $rows = $pdo->query('SELECT w.id, w.nama, w.provinsi_id, p.nama AS provinsi, w.kabupaten_id,
+                                k.nama AS kab_nama, k.jenis AS kab_jenis, w.kategori, w.rating,
+                                w.deskripsi, w.foto, w.lat, w.lng
+                         FROM wisata w
+                         JOIN provinsi p ON p.id = w.provinsi_id
+                         LEFT JOIN kabupaten k ON k.id = w.kabupaten_id
+                         ORDER BY w.id')->fetchAll();
     return array_map(fn($r) => [
-        'id' => (int)$r['id'], 'nama' => $r['nama'], 'provinsi' => $r['provinsi'], 'kategori' => $r['kategori'],
-        'rating' => (float)$r['rating'], 'foto' => $r['foto'], 'desc' => $r['deskripsi'],
+        'id' => (int)$r['id'], 'nama' => $r['nama'], 'provId' => (int)$r['provinsi_id'], 'provinsi' => $r['provinsi'],
+        'kabupatenId' => $r['kabupaten_id'] !== null ? (int)$r['kabupaten_id'] : null,
+        'kabupaten' => labelKabupaten($r['kab_nama'], $r['kab_jenis']),
+        'kategori' => $r['kategori'], 'rating' => nullableFloat($r['rating']),
+        'foto' => $r['foto'], 'desc' => $r['deskripsi'],
+        'lat' => nullableFloat($r['lat']), 'lng' => nullableFloat($r['lng']),
     ], $rows);
 }
 
 function getKulinerList(PDO $pdo): array
 {
-    $rows = $pdo->query('SELECT k.id, k.nama, p.nama AS provinsi, k.asal, k.deskripsi, k.foto
-                         FROM kuliner k JOIN provinsi p ON p.id = k.provinsi_id ORDER BY k.id')->fetchAll();
+    $rows = $pdo->query('SELECT u.id, u.nama, u.provinsi_id, p.nama AS provinsi, u.kabupaten_id,
+                                k.nama AS kab_nama, k.jenis AS kab_jenis, u.asal, u.deskripsi, u.foto, u.lat, u.lng
+                         FROM kuliner u
+                         JOIN provinsi p ON p.id = u.provinsi_id
+                         LEFT JOIN kabupaten k ON k.id = u.kabupaten_id
+                         ORDER BY u.id')->fetchAll();
     return array_map(fn($r) => [
-        'id' => (int)$r['id'], 'nama' => $r['nama'], 'provinsi' => $r['provinsi'], 'asal' => $r['asal'],
-        'foto' => $r['foto'], 'desc' => $r['deskripsi'],
+        'id' => (int)$r['id'], 'nama' => $r['nama'], 'provId' => (int)$r['provinsi_id'], 'provinsi' => $r['provinsi'],
+        'kabupatenId' => $r['kabupaten_id'] !== null ? (int)$r['kabupaten_id'] : null,
+        'kabupaten' => labelKabupaten($r['kab_nama'], $r['kab_jenis']),
+        'asal' => $r['asal'], 'foto' => $r['foto'], 'desc' => $r['deskripsi'],
+        'lat' => nullableFloat($r['lat']), 'lng' => nullableFloat($r['lng']),
+    ], $rows);
+}
+
+/** Semua kabupaten/kota untuk dropdown filter (id, provId, nama, label). */
+function getKabupatenList(PDO $pdo): array
+{
+    $rows = $pdo->query('SELECT id, provinsi_id, nama, jenis FROM kabupaten ORDER BY nama')->fetchAll();
+    return array_map(fn($r) => [
+        'id' => (int)$r['id'], 'provId' => (int)$r['provinsi_id'], 'nama' => $r['nama'],
+        'label' => labelKabupaten($r['nama'], $r['jenis']),
     ], $rows);
 }
 
@@ -86,11 +123,12 @@ function countKabupaten(PDO $pdo): int
 }
 
 /** <option> untuk dropdown filter provinsi. */
-function provinsiOptions(array $provinsiList): string
+function provinsiOptions(array $provinsiList, string $selected = ''): string
 {
     $html = '';
     foreach ($provinsiList as $p) {
-        $html .= '<option value="' . e($p['nama']) . '">' . e($p['nama']) . "</option>\n";
+        $sel = ($selected !== '' && $p['nama'] === $selected) ? ' selected' : '';
+        $html .= '<option value="' . e($p['nama']) . '"' . $sel . '>' . e($p['nama']) . "</option>\n";
     }
     return $html;
 }

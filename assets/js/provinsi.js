@@ -1,23 +1,11 @@
+(window.__jsv = window.__jsv || {})['provinsi'] = 3;
 // Provinsi: halaman detail, grafik, dan modal daftar provinsi
 
 let regionChartInst = null;
 
+// Detail provinsi adalah halaman sendiri: detail.php?id=...
 window.openProvinceDetail = function(id) {
-    const prov = sumateraProvinces.find(p => p.id === id);
-    if (!prov) return;
-
-    document.getElementById('detail-provinsi-badge').innerText = "Provinsi " + prov.nama;
-    document.getElementById('detail-nama-wilayah').innerText = prov.nama;
-    document.getElementById('detail-luas').innerText = prov.luas;
-    document.getElementById('detail-penduduk').innerText = prov.penduduk;
-    document.getElementById('detail-pdrb').innerText = prov.pdrb ?? '-';
-    document.getElementById('detail-ipm').innerText = prov.ipm;
-
-    const kabList = document.getElementById('detail-kabupaten-list');
-    kabList.innerHTML = prov.kabupaten.map(k => `<li class="list-group-item d-flex justify-content-between align-items-center">${esc(k)} <span class="badge bg-primary rounded-pill">Aktif</span></li>`).join('');
-
-    switchTab('detail');
-    initRegionChart(prov.nama);
+    window.location.href = 'detail.php?id=' + encodeURIComponent(id);
 };
 
 function initRegionChart(provName) {
@@ -35,7 +23,7 @@ function initRegionChart(provName) {
                 borderRadius: 6
             }]
         },
-        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
     });
 }
 
@@ -48,7 +36,7 @@ window.showProvincesModal = function() {
             <div class="col-md-6">
                 <div class="card card-custom h-100 border p-3">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="${esc(prov.foto)}" alt="${esc(prov.nama)}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
+                        <img referrerpolicy="no-referrer" src="${esc(prov.foto)}" alt="${esc(prov.nama)}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
                         <div class="flex-grow-1">
                             <h6 class="fw-bold mb-1 text-primary">${esc(prov.nama)}</h6>
                             <p class="small text-muted mb-1" style="font-size: 0.78rem;">
@@ -58,12 +46,12 @@ window.showProvincesModal = function() {
                         </div>
                     </div>
                     <div class="mt-2 pt-2 border-top d-flex gap-2">
-                        <button class="btn btn-outline-primary btn-sm flex-fill" onclick="closeModalAndGoDetail(${prov.id})">
+                        <a class="btn btn-outline-primary btn-sm flex-fill" href="detail.php?id=${Number(prov.id)}">
                             <i class="bi bi-info-circle me-1"></i> Detail
-                        </button>
-                        <button class="btn btn-accent btn-sm flex-fill text-dark fw-semibold" onclick="closeModalAndGoMap('${esc(prov.nama)}')">
+                        </a>
+                        <a class="btn btn-accent btn-sm flex-fill text-dark fw-semibold" href="peta.php?provinsi=${encodeURIComponent(prov.nama)}">
                             <i class="bi bi-map me-1"></i> Peta
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>

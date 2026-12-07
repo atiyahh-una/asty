@@ -1,32 +1,22 @@
 <?php
-require __DIR__ . '/config/database.php';
-require __DIR__ . '/includes/functions.php';
+// Selalu tampilkan nama file di alamat browser: /peta_komoditas/ -> /peta_komoditas/index.php
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
+if (substr($path, -1) === '/') {
+    $qs = $_SERVER['QUERY_STRING'] ?? '';
+    header('Location: index.php' . ($qs !== '' ? '?' . $qs : ''), true, 302);
+    exit;
+}
 
-$pdo = getConnection();
+require __DIR__ . '/includes/app_init.php';
 
-$provinsiList  = getProvinsiList($pdo);
-$komoditasList = getKomoditasList($pdo);
-$wisataList    = getWisataList($pdo);
-$kulinerList   = getKulinerList($pdo);
-$totalProvinsi  = count($provinsiList);
-$totalKabupaten = countKabupaten($pdo);
+$activePage = 'beranda';
 
 include __DIR__ . '/includes/head.php';
 include __DIR__ . '/includes/navbar.php';
 ?>
 
-<!-- Container utama -->
 <div class="container-fluid px-4 py-3">
-<?php
-include __DIR__ . '/sections/beranda.php';
-include __DIR__ . '/sections/peta-gis.php';
-include __DIR__ . '/sections/detail.php';
-include __DIR__ . '/sections/komoditas.php';
-include __DIR__ . '/sections/pariwisata.php';
-?>
+<?php include __DIR__ . '/sections/beranda.php'; ?>
 </div>
 
-<?php
-include __DIR__ . '/includes/modals.php';
-include __DIR__ . '/includes/footer.php';
-include __DIR__ . '/includes/scripts.php';
+<?php include __DIR__ . '/includes/layout_end.php';
