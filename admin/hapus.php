@@ -11,6 +11,12 @@ verifyCsrf();
 $ent = currentEntity();
 $id = (int)($_POST['id'] ?? 0);
 
+if (!($ent['can_delete'] ?? true)) {
+    flash('warning', 'Data ' . $ent['singular'] . ' tidak bisa dihapus dari admin.');
+    header('Location: daftar.php?e=' . urlencode($ent['key']));
+    exit;
+}
+
 if ($id > 0) {
     $stmt = getConnection()->prepare("DELETE FROM {$ent['table']} WHERE id = :id");
     $stmt->execute([':id' => $id]);

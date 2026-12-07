@@ -4,4 +4,5 @@
     const komoditasData     = <?= jsonForScript($komoditasList) ?>;
     const wisataData        = <?= jsonForScript($wisataList) ?>;
     const kulinerData       = <?= jsonForScript($kulinerList) ?>;
+    const kabupatenList     = <?= jsonForScript($kabupatenList) ?>;
 </script>

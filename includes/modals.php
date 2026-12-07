@@ -110,7 +110,7 @@
             <select id="filterTipeWisataKulinerModal" class="form-select form-select-sm" onchange="renderWisataKulinerModalList()">
               <option value="semua">Semua (Wisata & Kuliner)</option>
               <option value="wisata">Wisata Saja</option>
-              <option value="kuliner">Kuliner Khas Saja</option>
+              <option value="kuliner">Kuliner Saja</option>
             </select>
           </div>
           <div class="col-md-3">

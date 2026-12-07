@@ -1,3 +1,4 @@
+(window.__jsv = window.__jsv || {})['kabupaten'] = 3;
 // Modal daftar kabupaten/kota
 
 window.showKabupatenModal = function() {
@@ -36,9 +37,9 @@ window.renderKabupatenModalList = function() {
                         <strong class="d-block text-dark small">${esc(item.kab)}</strong>
                         <small class="text-muted" style="font-size:0.75rem;">${esc(item.provNama)}</small>
                     </div>
-                    <button class="btn btn-sm btn-outline-success p-1 px-2" onclick="closeKabModalAndGoDetail(${item.provId})" title="Lihat Detail Wilayah">
+                    <a class="btn btn-sm btn-outline-success p-1 px-2" href="detail.php?id=${Number(item.provId)}" title="Lihat Detail Wilayah">
                         <i class="bi bi-chevron-right"></i>
-                    </button>
+                    </a>
                 </div>
             </div>
         `;

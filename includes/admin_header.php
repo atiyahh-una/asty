@@ -20,8 +20,9 @@ $flash = popFlash();
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="adminNav">
             <ul class="navbar-nav me-auto">
-                <?php foreach (crudEntities() as $key => $ent): ?>
-                    <li class="nav-item"><a class="nav-link" href="daftar.php?e=<?= e($key) ?>"><?= e($ent['title']) ?></a></li>
+                <?php /* variabel khusus menu: jangan memakai $ent/$key milik halaman */ ?>
+                <?php foreach (crudEntities() as $navKey => $navEnt): ?>
+                    <li class="nav-item"><a class="nav-link" href="daftar.php?e=<?= e($navKey) ?>"><?= e($navEnt['title']) ?></a></li>
                 <?php endforeach; ?>
             </ul>
             <span class="navbar-text me-3 small"><i class="bi bi-person-circle me-1"></i><?= e($_SESSION['admin_user'] ?? '') ?></span>

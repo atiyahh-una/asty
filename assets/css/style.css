@@ -78,3 +78,10 @@
         border-radius: 0 0 24px 24px;
         margin-bottom: 30px;
     }
+
+    footer.bg-dark {
+    background-color: #0F4C81 !important;
+    }
+    footer .text-muted {
+    color: rgba(240, 233, 233, 0.75) !important;
+    }

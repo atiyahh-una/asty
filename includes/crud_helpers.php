@@ -54,6 +54,18 @@ function validateInput(PDO $pdo, array $entity, array $post): array
                 }
                 break;
 
+            case 'kabupaten':
+                $stmt = $pdo->prepare('SELECT provinsi_id FROM kabupaten WHERE id = :id');
+                $stmt->execute([':id' => $raw]);
+                $kabProv = ctype_digit($raw) ? $stmt->fetchColumn() : false;
+                if ($kabProv === false) {
+                    $errors[$name] = "$label tidak valid.";
+                } else {
+                    $raw = (int)$raw;
+                    $kabProvinsi = (int)$kabProv;
+                }
+                break;
+
             case 'number':
                 if (!is_numeric($raw)) {
                     $errors[$name] = "$label harus berupa angka.";
@@ -74,6 +86,12 @@ function validateInput(PDO $pdo, array $entity, array $post): array
         $values[$name] = $raw;
     }
 
+    // kabupaten harus berada di provinsi yang dipilih
+    if (isset($kabProvinsi, $values['provinsi_id']) && $values['provinsi_id'] !== null
+        && (int)$values['provinsi_id'] !== $kabProvinsi && !isset($errors['kabupaten_id'])) {
+        $errors['kabupaten_id'] = 'Kabupaten/Kota tidak berada di provinsi yang dipilih.';
+    }
+
     return [$values, $errors];
 }
 
@@ -91,6 +109,19 @@ function saveRow(PDO $pdo, array $entity, array $values, ?int $id): int
     $sets = implode(', ', array_map(fn($c) => "$c = :$c", $cols));
     $pdo->prepare("UPDATE {$entity['table']} SET $sets WHERE id = :__id")->execute($values + ['__id' => $id]);
     return $id;
+}
+
+/** Kabupaten/kota dikelompokkan per provinsi untuk dropdown (optgroup). */
+function kabupatenChoices(PDO $pdo): array
+{
+    $rows = $pdo->query('SELECT k.id, k.nama, k.jenis, p.nama AS provinsi
+                         FROM kabupaten k JOIN provinsi p ON p.id = k.provinsi_id
+                         ORDER BY p.nama, k.nama')->fetchAll();
+    $grouped = [];
+    foreach ($rows as $r) {
+        $grouped[$r['provinsi']][] = ['id' => (int)$r['id'], 'label' => ucfirst($r['jenis']) . ' ' . $r['nama']];
+    }
+    return $grouped;
 }
 
 function provinsiChoices(PDO $pdo): array

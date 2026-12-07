@@ -1,23 +1,24 @@
 <?php
-require __DIR__ . '/config/database.php';
-require __DIR__ . '/includes/functions.php';
+require __DIR__ . '/includes/app_init.php';
 
-$lokasiSumatra = getLokasiPeta(getConnection());
+$lokasiSumatra = getLokasiPeta($pdo);
+$pilihProvinsi = trim((string)($_GET['provinsi'] ?? ''));   // dari tombol "Peta" di daftar provinsi
+
+$pageTitle   = 'Peta Sumatera';
+$activePage  = 'peta';
+$headExtra   = '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">' . "\n"
+             . '<link rel="stylesheet" href="assets/css/peta.css">' . "\n"
+             . '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>';
+$pageScripts = ['assets/js/peta-map.js'];
+
+include __DIR__ . '/includes/head.php';
+include __DIR__ . '/includes/navbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peta Sumatra Interaktif</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="assets/css/peta.css">
-</head>
-<body>
-    <div id="map"></div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>const dataLokasi = <?= jsonForScript($lokasiSumatra) ?>;</script>
-    <script src="assets/js/peta-map.js"></script>
-</body>
-</html>
+<div class="container-fluid px-4 py-3">
+<?php include __DIR__ . '/sections/peta-gis.php'; ?>
+</div>
+
+<script>const dataLokasi = <?= jsonForScript($lokasiSumatra) ?>;</script>
+
+<?php include __DIR__ . '/includes/layout_end.php';

@@ -1,3 +1,4 @@
+(window.__jsv = window.__jsv || {})['komoditas'] = 3;
 // Modul komoditas unggulan
 
 window.renderKomoditasList = function() {
@@ -12,7 +13,7 @@ window.renderKomoditasList = function() {
                 <div class="card card-custom h-100">
                     <div class="card-img-wrapper">
                         <span class="badge bg-primary badge-floating">${esc(item.kategori)}</span>
-                        <img src="${esc(item.foto)}" alt="${esc(item.nama)}">
+                        <img referrerpolicy="no-referrer" src="${esc(item.foto)}" alt="${esc(item.nama)}">
                     </div>
                     <div class="card-body p-3">
                         <h5 class="fw-bold mb-2">${esc(item.nama)}</h5>
@@ -53,7 +54,7 @@ window.renderKomoditasModalList = function() {
         container.innerHTML += `
             <div class="col-md-6">
                 <div class="card card-custom h-100 p-2 border d-flex flex-row gap-3 align-items-center">
-                    <img src="${esc(item.foto)}" alt="${esc(item.nama)}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                    <img referrerpolicy="no-referrer" src="${esc(item.foto)}" alt="${esc(item.nama)}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
                     <div class="flex-grow-1">
                         <span class="badge bg-warning text-dark mb-1">${esc(item.kategori)}</span>
                         <h6 class="fw-bold mb-1 text-dark">${esc(item.nama)}</h6>
